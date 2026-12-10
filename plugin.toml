@@ -1,0 +1,16 @@
+[plugin]
+id = "neko_id_card"
+name = "猫娘身份证"
+version = "0.1.0"
+type = "plugin"
+entry = "plugin.plugins.neko_id_card:NekoIdCardPlugin"
+description = "给猫娘生成一张专属身份证：姓名、种族、年龄、自称、证件号、签发日期，支持自定义头像。"
+short_description = "生成猫娘身份证卡片"
+keywords = ["身份证", "id card", "猫娘", "neko", "卡片", "生成图片", "image", "avatar"]
+
+[plugin.author]
+name = "neko_id_card contributors"
+
+[plugin.sdk]
+recommended = ">=0.1.0,<0.2.0"
+supported = ">=0.1.0,<0.3.0"
