@@ -4,7 +4,10 @@
 
 ## 效果
 
-横版 900×560 PNG，含：姓名、种族、年龄、自称、证件号、签发日期、有效期、头像框、防伪斜纹、印章。
+横版 900×560 PNG，**正反两面**：
+
+- 正面：照片、姓名、种族、年龄、自称、证件号、签发日期、防伪斜纹、印章
+- 反面：签发机关、有效期限、证件号码、签发日期、注意事项、印章
 
 - 不传头像时，自动画一只猫娘剪影
 - 传 `avatar_path` 可换成角色立绘/截图
@@ -33,14 +36,15 @@ uv run neko-plugin check neko_id_card
 | `age` | 15 | 年龄 |
 | `self_call` | 本喵 | 自称 |
 | `avatar_path` | 空 | 头像图片路径，留空则画剪影 |
-| `out_name` | 空 | 输出文件名，默认 `id_card_<name>.png` |
+| `side` | both | `front` / `back` / `both` |
+| `out_name` | 空 | 输出文件名前缀，默认 `id_card_<name>` |
 
-返回：`{"success": true, "image_path": "...", "message": "..."}`
+返回：`{"success": true, "image_paths": ["..._front.png", "..._back.png"], "message": "..."}`
 
 ## 本地单独预览（不启动 N.E.K.O）
 
 ```bash
-python3 card.py --name YUI --race 猫娘 --age 15 --out demo.png
+python3 card.py --name YUI --race 猫娘 --age 15 --side both --out demo.png
 ```
 
 ## 上架到 N.E.K.O. 插件市场

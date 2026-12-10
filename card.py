@@ -238,6 +238,80 @@ def render_card(
     return out_path
 
 
+def render_back(
+    name: str = "YUI",
+    card_no: Optional[str] = None,
+    issue_date: Optional[str] = None,
+    authority: str = "猫娘计划 · Project N.E.K.O.",
+    out_path: str = "neko_id_card_back.png",
+) -> str:
+    """身份证反面：签发机关、有效期限、注意事项、印章。"""
+    issue_date = issue_date or _dt.date.today().strftime("%Y.%m.%d")
+    card_no = card_no or _serial(f"{name}|back|{issue_date}")
+
+    img = _gradient((W, H), (255, 248, 251), (238, 244, 255)).convert("RGBA")
+    pattern = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    pd = ImageDraw.Draw(pattern)
+    for x in range(-H, W, 26):
+        pd.line([(x, H), (x + H, 0)], fill=(255, 138, 170, 10), width=6)
+    img.alpha_composite(pattern)
+
+    draw = ImageDraw.Draw(img)
+    draw.rounded_rectangle((18, 18, W - 18, H - 18), 26, outline=(255, 255, 255), width=3)
+    draw.rounded_rectangle((22, 22, W - 22, H - 22), 22, outline=(240, 220, 232), width=1)
+
+    # 顶部色带
+    draw.rounded_rectangle((22, 22, W - 22, 116), 22, fill=INK)
+    draw.rectangle((22, 92, W - 22, 116), fill=INK)
+    draw.text((52, 40), "签 发 信 息", font=_font("bold", 40), fill=(255, 255, 255))
+    draw.text((54, 86), "ISSUING INFORMATION  ·  REVERSE SIDE", font=_font("medium", 15), fill=(196, 196, 214))
+
+    # 左列信息
+    x = 56
+    y = 146
+    draw.text((x, y), "签发机关", font=_font("regular", 15), fill=SUB)
+    draw.text((x, y + 24), authority, font=_font("bold", 24), fill=INK)
+
+    y += 76
+    draw.text((x, y), "有效期限", font=_font("regular", 15), fill=SUB)
+    draw.text((x, y + 24), "永久（只要你还记得她）", font=_font("bold", 22), fill=INK)
+
+    y += 76
+    draw.text((x, y), "证件号码", font=_font("regular", 15), fill=SUB)
+    draw.text((x, y + 24), card_no, font=_font("medium", 20), fill=PINK_DARK)
+
+    y += 76
+    draw.text((x, y), "签发日期", font=_font("regular", 15), fill=SUB)
+    draw.text((x, y + 24), issue_date, font=_font("medium", 20), fill=INK)
+
+    # 注意事项
+    notes = [
+        "一、本证仅用于证明持证猫娘身份，不得转借、涂改。",
+        "二、接受碳基生物查验时，应主动出示本证。",
+        "三、本证长期有效，遗失请向猫娘计划挂失补办。",
+    ]
+    draw.line([(56, 428), (W - 56, 428)], fill=LINE, width=2)
+    draw.text((56, 442), "注 意 事 项", font=_font("bold", 15), fill=SUB)
+    ny = 468
+    for line in notes:
+        draw.text((56, ny), line, font=_font("regular", 14), fill=(92, 90, 106))
+        ny += 24
+
+    # 印章
+    seal = Image.new("RGBA", (150, 150), (0, 0, 0, 0))
+    sd = ImageDraw.Draw(seal)
+    sd.ellipse((4, 4, 146, 146), outline=(226, 92, 132, 150), width=4)
+    sd.ellipse((16, 16, 134, 134), outline=(226, 92, 132, 90), width=1)
+    sd.text((34, 44), "猫娘计划", font=_font("bold", 22), fill=(226, 92, 132, 160))
+    sd.text((50, 76), "认证专用", font=_font("regular", 16), fill=(226, 92, 132, 140))
+    seal = seal.rotate(14, expand=True, resample=Image.BICUBIC)
+    img.alpha_composite(seal, (W - 210, 220))
+
+    os.makedirs(os.path.dirname(os.path.abspath(out_path)) or ".", exist_ok=True)
+    img.convert("RGB").save(out_path, "PNG")
+    return out_path
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--name", default="YUI")
@@ -246,9 +320,17 @@ def main():
     ap.add_argument("--self-call", default="本喵")
     ap.add_argument("--avatar", default=None)
     ap.add_argument("--out", default="neko_id_card.png")
+    ap.add_argument("--side", choices=["front", "back", "both"], default="front")
     a = ap.parse_args()
-    p = render_card(a.name, a.race, a.age, a.self_call, a.avatar, out_path=a.out)
-    print(p)
+    if a.side == "back":
+        print(render_back(a.name, out_path=a.out.replace(".png", "_back.png")))
+    elif a.side == "both":
+        front = render_card(a.name, a.race, a.age, a.self_call, a.avatar, out_path=a.out)
+        back = render_back(a.name, out_path=a.out.replace(".png", "_back.png"))
+        print(front)
+        print(back)
+    else:
+        print(render_card(a.name, a.race, a.age, a.self_call, a.avatar, out_path=a.out))
 
 
 if __name__ == "__main__":
