@@ -3,7 +3,6 @@ name = "neko_id_card"
 version = "0.1.0"
 description = "猫娘身份证 - N.E.K.O. 插件"
 requires-python = ">=3.10"
-dependencies = ["pillow>=10.0.0"]
 
 [tool.ruff]
 line-length = 120
