@@ -121,9 +121,42 @@ def _draw_avatar(draw: ImageDraw.ImageDraw, box, seed: str):
     _ = rnd  # 预留随机点缀
 
 
+def _id_number(name: str, age: str = "15", issue_date: str = "") -> str:
+    """生成 18 位证件号：6 位虚拟地区码 + 8 位生日 + 3 位顺序码 + 1 位校验码。
+
+    校验位按真实身份证的 ISO 7064 MOD 11-2 规则计算，末位可能是 X。
+    """
+    today = _dt.date.today()
+    issue = today
+    if issue_date:
+        for fmt in ("%Y.%m.%d", "%Y-%m-%d"):
+            try:
+                issue = _dt.datetime.strptime(issue_date, fmt).date()
+                break
+            except ValueError:
+                continue
+    try:
+        age_i = int(str(age).strip().rstrip("岁"))
+    except (TypeError, ValueError):
+        age_i = 15
+    birth_year = max(1900, issue.year - age_i)
+
+    h = hashlib.sha256(f"{name}|{age}|{issue_date}".encode("utf-8")).digest()
+    month = h[0] % 12 + 1
+    day = h[1] % 28 + 1
+    seq = int.from_bytes(h[2:4], "big") % 1000
+
+    base = f"990101{birth_year:04d}{month:02d}{day:02d}{seq:03d}"
+    weights = [7, 9, 10, 5, 8, 4, 2, 1, 6, 3, 7, 9, 10, 5, 8, 4, 2]
+    check_map = "10X98765432"
+    checksum = sum(int(c) * w for c, w in zip(base, weights)) % 11
+    return base + check_map[checksum]
+
+
 def _serial(seed: str) -> str:
-    h = hashlib.sha1(seed.encode("utf-8")).hexdigest().upper()
-    return f"NEKO-{h[:4]}-{h[4:8]}-{h[8:12]}"
+    """兼容旧调用：按 seed 生成 18 位证件号。"""
+    name, _, age = seed.partition("|")
+    return _id_number(name or seed, age or "15", "")
 
 
 def render_card(
@@ -137,7 +170,7 @@ def render_card(
     out_path: str = "neko_id_card.png",
 ) -> str:
     issue_date = issue_date or _dt.date.today().strftime("%Y.%m.%d")
-    card_no = card_no or _serial(f"{name}|{race}|{age}|{issue_date}")
+    card_no = card_no or _id_number(name, age, issue_date)
 
     img = _gradient((W, H), (255, 248, 251), (238, 244, 255)).convert("RGBA")
 
@@ -199,7 +232,7 @@ def render_card(
 
     # 证件号
     draw.text((x, y + 20), "证件号码", font=_font("regular", 16), fill=SUB)
-    draw.text((x, y + 42), card_no, font=_font("medium", 24), fill=PINK_DARK)
+    draw.text((x, y + 42), card_no, font=_font("medium", 21), fill=PINK_DARK)
 
     # 底部
     draw.text((x, y + 84), f"签发日期  {issue_date}", font=_font("regular", 15), fill=SUB)
@@ -247,7 +280,7 @@ def render_back(
 ) -> str:
     """身份证反面：签发机关、有效期限、注意事项、印章。"""
     issue_date = issue_date or _dt.date.today().strftime("%Y.%m.%d")
-    card_no = card_no or _serial(f"{name}|back|{issue_date}")
+    card_no = card_no or _id_number(name, "15", issue_date)
 
     img = _gradient((W, H), (255, 248, 251), (238, 244, 255)).convert("RGBA")
     pattern = Image.new("RGBA", (W, H), (0, 0, 0, 0))
