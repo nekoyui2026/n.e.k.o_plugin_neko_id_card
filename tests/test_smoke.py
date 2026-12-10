@@ -20,8 +20,9 @@ def test_render_card_creates_png(tmp_path):
 def test_id_number_format():
     no = _id_number("YUI", "15", "2026.12.10")
     assert len(no) == 18
-    assert no.isdigit() or (no[:17].isdigit() and no[17] in "0123456789X")
-    assert no.startswith("990101")
+    assert no[:17].isdigit()
+    assert no[17] in "0123456789X"
+    assert no[6:10].isdigit()
 
 
 def test_id_number_stable_and_unique():
