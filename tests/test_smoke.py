@@ -25,12 +25,11 @@ def test_id_number_format():
     assert no[6:10].isdigit()
 
 
-def test_id_number_stable_and_unique():
+def test_id_number_unique_each_time():
     a = _id_number("YUI", "15", "2026.12.10")
     b = _id_number("YUI", "15", "2026.12.10")
-    c = _id_number("YUI", "16", "2026.12.10")
-    assert a == b
-    assert a != c
+    c = _id_number("YUI", "15", "2026.12.10")
+    assert a != b and b != c and a != c
 
 
 def test_avatar_path_is_optional(tmp_path):
