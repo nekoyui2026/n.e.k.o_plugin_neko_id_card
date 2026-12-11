@@ -12,6 +12,7 @@ import datetime as _dt
 import hashlib
 import os
 import random
+import secrets
 from typing import Optional
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
@@ -121,10 +122,11 @@ def _draw_avatar(draw: ImageDraw.ImageDraw, box, seed: str):
     _ = rnd  # 预留随机点缀
 
 
-def _id_number(name: str, age: str = "15", issue_date: str = "") -> str:
+def _id_number(name: str, age: str = "15", issue_date: str = "", nonce: str | None = None) -> str:
     """生成 18 位证件号：6 位虚拟地区码 + 8 位生日 + 3 位顺序码 + 1 位校验码。
 
-    校验位按真实身份证的 ISO 7064 MOD 11-2 规则计算，末位可能是 X。
+    生日由姓名和年龄决定（同一只猫娘固定），顺序码每次随机，
+    所以每张卡号码都不同。校验位按 ISO 7064 MOD 11-2 计算，末位可能是 X。
     """
     today = _dt.date.today()
     issue = today
@@ -141,10 +143,15 @@ def _id_number(name: str, age: str = "15", issue_date: str = "") -> str:
         age_i = 15
     birth_year = max(1900, issue.year - age_i)
 
-    h = hashlib.sha256(f"{name}|{age}|{issue_date}".encode("utf-8")).digest()
+    h = hashlib.sha256(f"{name}|{age}".encode("utf-8")).digest()
     month = h[0] % 12 + 1
     day = h[1] % 28 + 1
-    seq = int.from_bytes(h[2:4], "big") % 1000
+
+    if nonce is None:
+        nonce = str(secrets.randbelow(10**12))
+    seq = int.from_bytes(
+        hashlib.sha256(f"{name}|{age}|{nonce}".encode("utf-8")).digest()[:4], "big"
+    ) % 1000
 
     base = f"990101{birth_year:04d}{month:02d}{day:02d}{seq:03d}"
     weights = [7, 9, 10, 5, 8, 4, 2, 1, 6, 3, 7, 9, 10, 5, 8, 4, 2]
