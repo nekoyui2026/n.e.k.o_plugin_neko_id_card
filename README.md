@@ -29,15 +29,15 @@ uv run neko-plugin check neko_id_card
 
 ## 入口参数
 
-| 参数 | 默认 | 说明 |
-|---|---|---|
-| `name` | YUI | 姓名 |
-| `race` | 猫娘 | 种族 |
-| `age` | 15 | 年龄 |
-| `self_call` | 本喵 | 自称 |
-| `avatar_path` | 空 | 头像图片路径，留空则画剪影 |
-| `side` | both | `front` / `back` / `both` |
-| `out_name` | 空 | 输出文件名前缀，默认 `id_card_<name>` |
+| 参数 | 必填 | 默认 | 说明 |
+|---|---|---|---|
+| `name` | 是 | — | 姓名 |
+| `age` | 是 | — | 年龄 |
+| `race` | 否 | 猫娘 | 种族 |
+| `self_call` | 否 | 本喵 | 自称 |
+| `avatar_path` | 否 | 空 | 头像图片路径，留空则画剪影 |
+| `side` | 否 | both | `front` / `back` / `both` |
+| `out_name` | 否 | 空 | 输出文件名前缀，默认 `id_card_<name>` |
 
 返回：`{"success": true, "image_paths": ["..._front.png", "..._back.png"], "message": "..."}`
 
