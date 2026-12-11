@@ -1,7 +1,7 @@
 [plugin]
 id = "neko_id_card"
 name = "猫娘身份证"
-version = "0.1.1"
+version = "0.1.2"
 type = "plugin"
 entry = "plugin.plugins.neko_id_card:NekoIdCardPlugin"
 description = "给猫娘生成一张专属身份证：姓名、种族、年龄、自称、证件号、签发日期，支持自定义头像。"
