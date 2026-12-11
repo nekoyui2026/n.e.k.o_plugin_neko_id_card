@@ -37,9 +37,9 @@ class NekoIdCardPlugin(NekoPluginBase):
     )
     async def generate_id_card(
         self,
-        name: str = "YUI",
+        name: str,
+        age: str,
         race: str = "猫娘",
-        age: str = "15",
         self_call: str = "本喵",
         avatar_path: str = "",
         side: str = "both",
